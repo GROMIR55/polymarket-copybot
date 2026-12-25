@@ -1,0 +1,84 @@
+{
+  "mode": "paper",
+  "stake_usd": 10,
+  "poll_seconds": 5,
+  "min_price": 0.03,
+  "max_price": 0.97,
+  "max_slippage": 0.03,
+  "max_slippage_vs_trader": 0.05,
+  "fee_coef": 0.04,
+  "max_open_positions": 200,
+  "live": {"enabled": false, "stake_usd": 5, "daily_loss_limit_usd": 25, "max_open_positions": 20, "max_slippage_vs_trader": 0.03, "traders": ["Stonktrader", "0xd37d84"]},
+  "traders": [
+    {
+      "name": "Railcool",
+      "addr": "0x94c4fe3b18435aa92024c7c1589537fcda3f43ca",
+      "group": "core"
+    },
+    {
+      "name": "HRAImail",
+      "addr": "0x71a44a004f34ebbb8b5cc5995a250116afc4809d",
+      "group": "core"
+    },
+    {
+      "name": "0xc8b9a3",
+      "addr": "0xc8b9a30184244d427169cf62485dde6041b2b836",
+      "group": "core"
+    },
+    {
+      "name": "0x465aCE",
+      "addr": "0x465ace6ef4d7e4c09bdb0fad52ef7016286ec619",
+      "group": "core"
+    },
+    {
+      "name": "8988shrederd",
+      "addr": "0x7034b332965bc63ae0ff2efd9eaa72cc7400f3ad",
+      "group": "core"
+    },
+    {
+      "name": "0xA27704",
+      "addr": "0xa2770432a5e6bd24c347c976b0d815db1f2c1182",
+      "group": "core"
+    },
+    {
+      "name": "Tyatsmr",
+      "addr": "0x02988e03673a3f31d269c8ae735971dcd7a993c4",
+      "group": "core"
+    },
+    {
+      "name": "TradeDeficit",
+      "addr": "0x477f156a229f1a174fdf945c778b7362dd2b19aa",
+      "group": "core"
+    },
+    {
+      "name": "tunatyler",
+      "addr": "0xf1f9a438f2697381b4ac8eb283d6f4dd772d1245",
+      "group": "watch"
+    },
+    {
+      "name": "0x94d6",
+      "addr": "0x94d6530c8d66cf9a789c7f2e6a9c4f2cb20cf121",
+      "group": "watch"
+    },
+    {
+      "name": "Stonktrader",
+      "addr": "0x73e35ce0b7e36ef3ce29ebd12b30b28007383239",
+      "group": "watch"
+    },
+    {
+      "name": "0xd37d84",
+      "addr": "0xd37d84a14d70ac7300defe9997074b3b3fd7c735",
+      "group": "watch"
+    },
+    {
+      "name": "fountaim",
+      "addr": "0x4b72b21f7e9999d568d9b93f0be110257d9938d5",
+      "group": "watch"
+    },
+    {
+      "name": "monohydrate",
+      "addr": "0x6332d3594bdc70fe73196997e9e0c638473b4378",
+      "group": "watch"
+    }
+  ]
+}

@@ -1,0 +1,336 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Copybot · Polymarket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090f;--card:rgba(22,27,40,.72);--line:rgba(255,255,255,.07);--tx:#e6e9f2;--mut:#7d8699;
+--acc:#7c5cff;--acc2:#2ed3ff;--pos:#22e39a;--neg:#ff4d6d;--warn:#ffb547}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,system-ui,sans-serif;min-height:100vh;
+background-image:radial-gradient(900px 500px at 10% -10%,rgba(124,92,255,.22),transparent 60%),
+radial-gradient(800px 500px at 100% 0,rgba(46,211,255,.14),transparent 60%)}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 22px 60px}
+.mono{font-family:'JetBrains Mono',monospace;font-feature-settings:"tnum"}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,var(--acc),var(--acc2));
+display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 8px 30px rgba(124,92,255,.45)}
+h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:12.5px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;
+background:rgba(255,181,71,.12);color:var(--warn);border:1px solid rgba(255,181,71,.3)}
+.live{background:rgba(34,227,154,.1);color:var(--pos);border-color:rgba(34,227,154,.3)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:p 1.8s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(34,227,154,.6)}70%{box-shadow:0 0 0 9px rgba(34,227,154,0)}100%{box-shadow:0 0 0 0 rgba(34,227,154,0)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px);padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.kpi .lbl{color:var(--mut);font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.kpi .val{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.kpi .hint{color:var(--mut);font-size:12px;margin-top:2px}
+.kpi.hero{background:linear-gradient(135deg,rgba(124,92,255,.28),rgba(46,211,255,.12));border-color:rgba(124,92,255,.35)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.zero{color:var(--tx)}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+h2{font-size:15px;font-weight:700;margin:0 0 14px;display:flex;align-items:center;justify-content:space-between}
+h2 small{color:var(--mut);font-weight:500;font-size:12px}
+.chart{height:220px;position:relative}
+.empty{display:grid;place-items:center;text-align:center;color:var(--mut);padding:34px 10px;font-size:13px}
+.empty b{display:block;font-size:26px;margin-bottom:6px;opacity:.6}
+.grp{display:flex;flex-direction:column;gap:12px}
+.grow{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.grow .t{font-weight:700}.grow .s{color:var(--mut);font-size:12px}
+.grow .r{text-align:right;font-weight:700;font-size:17px}
+.traders{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tr{padding:16px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);transition:.2s}
+.tr:hover{transform:translateY(-2px);border-color:rgba(124,92,255,.45)}
+.tr .top{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.av{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff}
+.tr .nm{font-weight:700}
+.tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:.05em}
+.tag.core{background:rgba(124,92,255,.18);color:#b3a2ff}.tag.watch{background:rgba(255,255,255,.07);color:var(--mut)}
+.tr .pnl{margin-left:auto;font-weight:800;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:12px}
+.stats div span{display:block;color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
+.stats div b{font-weight:600}
+.bar{height:4px;border-radius:4px;background:rgba(255,255,255,.06);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);font:600 13px Inter,sans-serif;cursor:pointer}
+.tab.on{background:linear-gradient(135deg,var(--acc),#5a3fe0);color:#fff;border-color:transparent}
+.tab .c{opacity:.7;margin-left:6px}
+.tblw{overflow:auto;max-height:560px}
+th{position:sticky;top:0;background:#141926;z-index:1}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em;text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;text-align:right;border-bottom:1px solid rgba(255,255,255,.04);white-space:nowrap}
+th.l,td.l{text-align:left}td.mk{white-space:normal;max-width:380px}
+tr:hover td{background:rgba(255,255,255,.02)}
+.oc{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:600;background:rgba(46,211,255,.1);color:var(--acc2)}
+.oc.no{background:rgba(255,77,109,.1);color:var(--neg)}.oc.yes{background:rgba(34,227,154,.1);color:var(--pos)}
+.rsn{color:var(--mut);font-size:12px}
+section{margin-top:14px}
+footer{color:var(--mut);font-size:12px;text-align:center;margin-top:30px}
+.logs{background:#05070c;border:1px solid var(--line);border-radius:14px;height:460px;overflow:auto;padding:6px 0;font:12.5px/1.55 'JetBrains Mono',monospace}
+.lg{display:grid;grid-template-columns:150px 76px 1fr;gap:12px;padding:5px 16px;border-left:3px solid transparent;animation:fi .4s}
+.lg:hover{background:rgba(255,255,255,.03)}
+.lg .ts{color:#4f586b;white-space:nowrap}.lg .m{color:#c9d0de;word-break:break-word}
+.lv{font-size:10.5px;font-weight:700;padding:1px 0;border-radius:5px;text-align:center;letter-spacing:.04em;height:fit-content}
+.lv-open{background:rgba(34,227,154,.12);color:var(--pos)}.lg.L-open{border-left-color:var(--pos)}
+.lv-close{background:rgba(46,211,255,.12);color:var(--acc2)}.lg.L-close{border-left-color:var(--acc2)}
+.lv-skip{background:rgba(255,255,255,.06);color:var(--mut)}
+.lv-warn{background:rgba(255,181,71,.12);color:var(--warn)}.lg.L-warn{border-left-color:var(--warn)}
+.lv-error{background:rgba(255,77,109,.14);color:var(--neg)}.lg.L-error{border-left-color:var(--neg)}
+.lv-live{background:rgba(255,210,76,.14);color:#ffd24c}.lg.L-live{border-left-color:#ffd24c}
+.lv-info{background:rgba(124,92,255,.14);color:#b3a2ff}
+.lstat{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.lbadge{font-size:18px;font-weight:800;padding:10px 18px;border-radius:12px;border:1px solid}
+.lb-ok{background:rgba(34,227,154,.12);color:var(--pos);border-color:rgba(34,227,154,.35)}
+.lb-bad{background:rgba(255,77,109,.12);color:var(--neg);border-color:rgba(255,77,109,.35)}
+.lb-warn{background:rgba(255,181,71,.12);color:var(--warn);border-color:rgba(255,181,71,.35)}
+.lreason{color:var(--mut);font-size:13px}
+.stopbtn{margin-left:auto;padding:10px 18px;border-radius:10px;border:1px solid rgba(255,77,109,.5);background:rgba(255,77,109,.12);color:var(--neg);font:700 13px Inter,sans-serif;cursor:pointer}
+.stopbtn:hover{background:rgba(255,77,109,.25)}
+.lim{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}.lim i{display:block;height:100%}
+@keyframes fi{from{opacity:0;transform:translateY(-3px)}}
+.lbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font:600 12px Inter,sans-serif;cursor:pointer}
+.chip.on{background:rgba(124,92,255,.2);color:#fff;border-color:rgba(124,92,255,.5)}
+.srch{margin-left:auto;background:#0b0e16;border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:7px 12px;font:13px Inter,sans-serif;min-width:200px;outline:none}
+.srch:focus{border-color:var(--acc)}
+@media(max-width:700px){.lg{grid-template-columns:1fr;gap:2px}.lv{width:80px}}
+.pill.paper{background:rgba(255,181,71,.12);color:var(--warn);border-color:rgba(255,181,71,.3)}
+.pill.real{background:rgba(34,227,154,.12);color:var(--pos);border-color:rgba(34,227,154,.35)}
+.seg{display:flex;gap:6px;padding:5px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:22px;max-width:520px}
+.seg button{flex:1;padding:13px 18px;border-radius:12px;border:0;background:transparent;color:var(--mut);font:700 15px Inter,sans-serif;cursor:pointer;transition:.2s}
+.seg button.on{color:#fff;background:linear-gradient(135deg,var(--acc),#5a3fe0);box-shadow:0 6px 22px rgba(124,92,255,.4)}
+.seg button.on.lv{background:linear-gradient(135deg,#12b57a,#0c8a5c);box-shadow:0 6px 22px rgba(34,227,154,.3)}
+.seg button.on.pp{background:linear-gradient(135deg,#e39a22,#b8741a);box-shadow:0 6px 22px rgba(255,181,71,.3)}
+.hide{display:none!important}
+.kpi.bal{background:linear-gradient(135deg,rgba(34,227,154,.22),rgba(46,211,255,.1));border-color:rgba(34,227,154,.4)}
+.kpi.bal .val{font-size:38px}
+.walink{color:var(--acc2);text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:13px}
+.walink:hover{text-decoration:underline}
+.ptr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);margin-bottom:10px}
+.ptr .s{color:var(--mut);font-size:12px}
+.err{color:var(--neg);font-size:12px;white-space:normal;max-width:420px;display:inline-block;text-align:left}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}.seg{max-width:none;width:100%}.kpi .val{font-size:22px}.kpi.bal .val{font-size:30px}.wrap{padding:18px 12px 50px}.stopbtn{margin-left:0}}
+</style></head><body><div class="wrap">
+<header>
+ <div class="brand"><div class="logo">⇄</div><div><h1>Copybot</h1><div class="sub" id="subt">Копирование трейдеров Polymarket</div></div></div>
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+  <span class="pill real" id="mode">● РЕАЛЬНЫЕ ДЕНЬГИ</span>
+  <span class="pill live"><span class="dot"></span><span id="upd">загрузка…</span></span>
+ </div>
+</header>
+<div class="seg" id="seg"><button id="b-live" class="lv" onclick="setMode('live')">💰 Реальный счёт</button><button id="b-paper" class="pp" onclick="setMode('paper')">🧪 Симуляция</button></div>
+
+<div id="sec-live">
+ <section class="card" style="margin-top:0"><div class="lstat" id="lstat" style="margin:0"></div></section>
+ <div class="kpis" id="lkpis" style="margin-top:14px"></div>
+ <div class="grid2">
+  <div class="card"><h2>Кривая прибыли <small>реальные закрытые сделки, накопительно</small></h2><div class="chart" id="lchart"></div></div>
+  <div class="card"><h2>По трейдерам <small id="ltc"></small></h2><div id="ltraders"></div></div>
+ </div>
+ <section class="card"><div class="tabs" id="ltabs"></div><div class="tblw" id="ltab"></div></section>
+ <section class="card"><h2>Журнал реального счёта <small id="llcount"></small></h2><div class="logs" id="llogs"></div></section>
+</div>
+
+<div id="sec-paper" class="hide">
+ <div class="kpis" id="kpis"></div>
+ <div class="grid2">
+  <div class="card"><h2>Кривая прибыли <small>закрытые сделки, накопительно</small></h2><div class="chart" id="chart"></div></div>
+  <div class="card"><h2>Группы</h2><div class="grp" id="groups"></div></div>
+ </div>
+ <section class="card"><h2>Трейдеры <small id="tcount"></small></h2><div class="traders" id="traders"></div></section>
+ <section class="card"><div class="tabs" id="tabs"></div><div class="tblw" id="tab"></div></section>
+ <section class="card"><h2>Журнал событий <small id="lcount"></small></h2>
+  <div class="lbar" id="lchips"></div><div class="logs" id="logs"></div></section>
+</div>
+<footer id="foot"></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const n=(x,d=2)=>x==null?'—':Number(x).toFixed(d);
+const cls=x=>!x?'zero':x>0?'pos':'neg';
+const money=x=>x==null?'—':(x>0?'+':x<0?'−':'')+'$'+Math.abs(x).toFixed(2);
+const pn=x=>`<span class="${cls(x)} mono">${money(x)}</span>`;
+const pct=x=>`<span class="${cls(x)}">${x>0?'+':''}${n(x,1)}%</span>`;
+const dt=t=>t?new Date(t*1000).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+const ago=t=>{if(!t)return'—';const s=Date.now()/1000-t;return s<60?Math.round(s)+' с назад':s<3600?Math.round(s/60)+' мин назад':Math.round(s/3600)+' ч назад'};
+const COLORS=['#7c5cff','#2ed3ff','#22e39a','#ff8a4c','#ff4d9d','#ffd24c','#4c8bff','#b45cff'];
+const col=s=>COLORS[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
+const oc=o=>{const l=String(o||'').toLowerCase();return `<span class="oc ${l==='yes'?'yes':l==='no'?'no':''}">${esc(o)}</span>`};
+const empty=(ic,t)=>`<div class="empty"><div><b>${ic}</b>${t}</div></div>`;
+let S=null,TAB='open',LS=null,LTAB='open',MODE='live',TM=null;
+function kpis(a){
+ const pnl=(a.realized||0)+(a.unrealized||0);
+ return [
+  ['hero','Общий PnL',`<span class="${cls(pnl)}">${money(pnl)}</span>`,`реализ. ${money(a.realized)} · откр. ${money(a.unrealized)}`],
+  ['','ROI',pct(a.roi),'на вложенный капитал'],
+  ['','Винрейт',a.closed?n(a.winrate,0)+'%':'—',`${a.closed} закрыто`],
+  ['','Вложено',`$${n(a.invested,0)}`,`в открытых $${n(a.open_cost,0)}`],
+  ['','Открыто',a.open,'позиций сейчас'],
+  ['','Задержка',a.avg_lag?n(a.avg_lag,1)+' с':'—','от сделки трейдера'],
+ ].map(([c,l,v,h])=>`<div class="card kpi ${c}"><div class="lbl">${l}</div><div class="val mono">${v}</div><div class="hint">${h}</div></div>`).join('');
+}
+function groups(t){
+ return [['core','Основная группа','копируем'],['watch','Наблюдение','под присмотром']].map(([k,nm,s])=>{const m=t[k],p=(m.realized||0)+(m.unrealized||0);
+ return `<div class="grow"><div><div class="t">${nm}</div><div class="s">${s} · ${m.open} откр. / ${m.closed} закр. · ROI ${n(m.roi,1)}%</div></div><div class="r mono ${cls(p)}">${money(p)}</div></div>`}).join('')
+ +`<div class="grow"><div><div class="t">Пропущено сигналов</div><div class="s">цена, спред или стакан не подошли</div></div><div class="r mono">${S.skips.length}${S.skips.length>=50?'+':''}</div></div>`;
+}
+function traders(ts){
+ const mx=Math.max(1,...ts.map(t=>Math.abs((t.realized||0)+(t.unrealized||0))));
+ return ts.sort((a,b)=>(a.group>b.group)-(a.group<b.group)||((b.realized+b.unrealized)-(a.realized+a.unrealized))).map(t=>{
+  const p=(t.realized||0)+(t.unrealized||0),c=col(t.name);
+  return `<div class="tr"><div class="top"><div class="av" style="background:linear-gradient(135deg,${c},${c}88)">${esc(t.name.replace(/^0x/,'').slice(0,2).toUpperCase())}</div>
+  <div><div class="nm">${esc(t.name)}</div><span class="tag ${t.group}">${t.group==='core'?'основная':'наблюдение'}</span></div>
+  <div class="pnl mono ${cls(p)}">${money(p)}</div></div>
+  <div class="stats"><div><span>ROI</span><b>${pct(t.roi)}</b></div><div><span>Винрейт</span><b>${t.closed?n(t.winrate,0)+'%':'—'}</b></div>
+  <div><span>Сделки</span><b>${t.open}/${t.closed}</b></div><div><span>Вложено</span><b>$${n(t.invested,0)}</b></div></div>
+  <div class="bar"><i style="width:${Math.abs(p)/mx*100}%;background:${p>=0?'var(--pos)':'var(--neg)'}"></i></div></div>`}).join('');
+}
+function chartY(ys,id){
+ if(ys.length<2)return empty('📈','Кривая появится после первой закрытой сделки');
+ const W=600,H=220,P=8,cum=ys[ys.length-1];
+ const mn=Math.min(0,...ys),mx=Math.max(0,...ys),rg=(mx-mn)||1;
+ const X=i=>P+i*(W-2*P)/(ys.length-1||1),Y=v=>H-P-(v-mn)/rg*(H-2*P);
+ const d=ys.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+ const c=cum>=0?'#22e39a':'#ff4d6d';
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:100%">
+ <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+ <line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(255,255,255,.12)" stroke-dasharray="4 4"/>
+ <path d="${d}L${X(ys.length-1)},${Y(0)}L${X(0)},${Y(0)}Z" fill="url(#${id})"/>
+ <path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+function chart(closed){
+ const pts=closed.filter(c=>c.closed_at).sort((a,b)=>a.closed_at-b.closed_at);
+ let cum=0;return chartY([0,...pts.map(p=>cum+=p.pnl||0)],'gp');
+}
+function table(head,rows,e){
+ if(!rows.length)return empty(e[0],e[1]);
+ return `<table><tr>${head.map(h=>`<th class="${h[1]?'l':''}">${h[0]}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${head[i][1]?'l':''} ${head[i][2]||''}">${c}</td>`).join('')}</tr>`).join('')}</table>`;
+}
+function tabs(){
+ const T={open:['Открытые',S.open.length],closed:['Закрытые',S.closed.length],skips:['Пропуски',S.skips.length]};
+ $('tabs').innerHTML=Object.entries(T).map(([k,[l,c]])=>`<button class="tab ${k===TAB?'on':''}" onclick="TAB='${k}';tabs()">${l}<span class="c">${c}</span></button>`).join('');
+ const tn=s=>`<b>${esc(s)}</b>`;
+ $('tab').innerHTML=TAB==='open'?table([['Трейдер',1],['Рынок',1,'mk'],['Исход',1],['Вход'],['Bid'],['Ставка'],['PnL'],['Открыта']],
+   S.open.map(p=>[tn(p.trader),esc(p.title),oc(p.outcome),n(p.entry_price,3),n(p.bid,3),'$'+n(p.cost),pn(p.unrealized),ago(p.opened_at)]),['⏳','Открытых позиций пока нет — ждём сделок трейдеров'])
+ :TAB==='closed'?table([['Трейдер',1],['Рынок',1,'mk'],['Исход',1],['Вход'],['Выход'],['PnL'],['Причина',1],['Закрыта']],
+   S.closed.map(p=>[tn(p.trader),esc(p.title),oc(p.outcome),n(p.entry_price,3),n(p.exit_price,3),pn(p.pnl),`<span class="rsn">${esc(p.close_reason)}</span>`,dt(p.closed_at)]),['📭','Закрытых сделок пока нет'])
+ :table([['Время',1],['Трейдер',1],['Рынок',1,'mk'],['Причина',1]],
+   S.skips.map(k=>[dt(k.ts),tn(k.trader),esc(k.title),`<span class="rsn">${esc(k.reason)}</span>`]),['✨','Пропусков нет']);
+}
+function tabs(){
+ const T={open:['Открытые',S.open.length],closed:['Закрытые',S.closed.length],skips:['Пропуски',S.skips.length]};
+ $('tabs').innerHTML=Object.entries(T).map(([k,[l,c]])=>`<button class="tab ${k===TAB?'on':''}" onclick="TAB='${k}';tabs()">${l}<span class="c">${c}</span></button>`).join('');
+ const tn=s=>`<b>${esc(s)}</b>`;
+ $('tab').innerHTML=TAB==='open'?table([['Трейдер',1],['Рынок',1,'mk'],['Исход',1],['Вход'],['Bid'],['Ставка'],['PnL'],['Открыта']],
+   S.open.map(p=>[tn(p.trader),esc(p.title),oc(p.outcome),n(p.entry_price,3),n(p.bid,3),'$'+n(p.cost),pn(p.unrealized),ago(p.opened_at)]),['⏳','Открытых позиций пока нет — ждём сделок трейдеров'])
+ :TAB==='closed'?table([['Трейдер',1],['Рынок',1,'mk'],['Исход',1],['Вход'],['Выход'],['PnL'],['Причина',1],['Закрыта']],
+   S.closed.map(p=>[tn(p.trader),esc(p.title),oc(p.outcome),n(p.entry_price,3),n(p.exit_price,3),pn(p.pnl),`<span class="rsn">${esc(p.close_reason)}</span>`,dt(p.closed_at)]),['📭','Закрытых сделок пока нет'])
+ :table([['Время',1],['Трейдер',1],['Рынок',1,'mk'],['Причина',1]],
+   S.skips.map(k=>[dt(k.ts),tn(k.trader),esc(k.title),`<span class="rsn">${esc(k.reason)}</span>`]),['✨','Пропусков нет']);
+}
+function setUpd(ts){$('upd').textContent='онлайн · '+new Date((ts||Date.now()/1000)*1000).toLocaleTimeString('ru-RU')}
+async function load(){
+ try{
+  S=await (await fetch('/api/stats')).json();
+  setUpd(S.now);
+  $('kpis').innerHTML=kpis(S.totals.all);
+  $('groups').innerHTML=groups(S.totals);
+  $('tcount').textContent=S.traders.length+' в отслеживании';
+  $('traders').innerHTML=traders(S.traders);
+  $('chart').innerHTML=chart(S.closed);
+  tabs();
+ }catch(e){$('upd').textContent='нет связи: '+e.message}
+}
+
+const LSTATE={active:['lb-ok','LIVE · торгует'],geoblocked:['lb-bad','LIVE · регион заблокирован'],no_keys:['lb-warn','LIVE · нет ключей'],
+ halted_daily_loss:['lb-bad','LIVE · дневной стоп'],stopped_manual:['lb-warn','LIVE · остановлен вручную'],off:['lb-warn','LIVE · выключен']};
+const usd=x=>x==null?'—':'$'+Number(x).toFixed(2);
+function liveSub(){if(LS&&MODE==='live')$('subt').textContent=`Реальный счёт · ставка $${n(LS.stake,0)} · стоп −$${n(LS.daily_limit,0)}`}
+function liveRender(){
+ const L=LS,st=L.stats||{},[bc,bt]=LSTATE[L.state]||['lb-warn',L.state];
+ const canStop=L.state==='active'||L.state==='halted_daily_loss';
+ liveSub();
+ const w=L.wallet;
+ $('lstat').innerHTML=`<span class="lbadge ${bc}">${esc(bt)}</span><span class="lreason">${esc(L.reason)}</span>`
+  +(w?`<a class="walink" target="_blank" rel="noopener" href="https://polymarket.com/profile/${encodeURIComponent(w)}">${esc(w.slice(0,6)+'…'+w.slice(-4))} ↗</a>`:'')
+  +(canStop?`<button class="stopbtn" onclick="liveStop()">⛔ Стоп</button>`:'');
+ const lim=L.daily_limit||1,pt=L.pnl_today||0,used=Math.min(1,Math.max(0,-pt/lim));
+ const balHint=L.balance_error?`<span class="neg">ошибка баланса: ${esc(L.balance_error)}</span>`:'доступно для торговли';
+ const K=[
+  ['bal','Баланс',L.balance==null?'—':usd(L.balance),balHint],
+  ['','Портфель',usd(L.portfolio),`баланс + открытые $${n(L.open_value,2)}`],
+  ['','Общий PnL',pn(st.total_pnl),`реализ. ${money(st.realized)} · откр. ${money(st.unrealized)}`],
+  ['','ROI',pct(st.roi),`вложено $${n(st.invested,2)}`],
+  ['','Винрейт',st.closed?n(st.winrate,0)+'%':'—',`${st.closed||0} закрыто · ${st.open||0} открыто`],
+  ['','PnL сегодня',`<span class="${cls(pt)}">${money(pt)}</span> <span style="font-size:13px;color:var(--mut)">/ −$${n(L.daily_limit,0)}</span>`,
+   `<div class="lim"><i style="width:${used*100}%;background:${used>.8?'var(--neg)':used>.5?'var(--warn)':'var(--pos)'}"></i></div>`],
+ ];
+ $('lkpis').innerHTML=K.map(([c,l,v,h])=>`<div class="card kpi ${c}"><div class="lbl">${l}</div><div class="val mono">${v}</div><div class="hint">${h}</div></div>`).join('');
+ $('lchart').innerHTML=chartY([0,...(L.curve||[]).map(c=>c.cum_pnl)],'gl');
+ const pt2=st.per_trader||[];
+ $('ltc').textContent=pt2.length?pt2.length+' шт.':'';
+ $('ltraders').innerHTML=pt2.length?pt2.map(t=>`<div class="ptr"><div><b>${esc(t.name)}</b><div class="s">${t.open+t.closed} сделок · ${t.open} откр. / ${t.closed} закр. · винрейт ${t.closed?n(t.winrate,0)+'%':'—'}</div></div>
+  <div style="text-align:right"><div class="mono ${cls(t.total_pnl)}" style="font-weight:800;font-size:16px">${money(t.total_pnl)}</div><div class="s">ROI ${pct(t.roi)}</div></div></div>`).join(''):empty('👤','Сделок по трейдерам пока нет');
+ ltabs();llogs();
+}
+function ltabs(){
+ if(!LS)return;
+ const L=LS,T={open:['Открытые',L.open.length],closed:['История',L.closed.length],failed:['Отклонённые',(L.stats&&L.stats.failed)||L.failed.length]};
+ $('ltabs').innerHTML=Object.entries(T).map(([k,[l,c]])=>`<button class="tab ${k===LTAB?'on':''}" onclick="LTAB='${k}';ltabs()">${l}<span class="c">${c}</span></button>`).join('');
+ const tn=s=>`<b>${esc(s)}</b>`;
+ $('ltab').innerHTML=LTAB==='open'?table([['Трейдер',1],['Рынок',1,'mk'],['Исход',1],['Вход'],['Bid'],['Сумма'],['PnL'],['Статус',1],['Открыта']],
+   L.open.map(p=>[tn(p.trader),esc(p.title),oc(p.outcome),n(p.entry_price,3),n(p.bid,3),'$'+n(p.cost),pn(p.unrealized),`<span class="rsn">${p.close_reason==='sell_pending'?'закрытие…':'открыта'}</span>`,ago(p.opened_at)]),['💤','Открытых реальных позиций нет'])
+ :LTAB==='closed'?table([['Трейдер',1],['Рынок',1,'mk'],['Исход',1],['Вход'],['Выход'],['Сумма'],['PnL'],['Причина',1],['Закрыта']],
+   L.closed.map(p=>[tn(p.trader),esc(p.title),oc(p.outcome),n(p.entry_price,3),n(p.exit_price,3),'$'+n(p.cost),pn(p.pnl),`<span class="rsn">${esc(p.close_reason)}</span>`,dt(p.closed_at)]),['📭','Закрытых реальных сделок пока нет'])
+ :table([['Время',1],['Трейдер',1],['Рынок',1,'mk'],['Цена трейдера'],['Ошибка',1]],
+   L.failed.map(p=>[dt(p.opened_at),tn(p.trader),esc(p.title),n(p.trader_price,3),`<span class="err">${esc(p.error)}</span>`]),['✅','Отклонённых ордеров нет']);
+}
+async function liveLoad(){try{LS=await (await fetch('/api/live')).json();setUpd(Date.now()/1000);liveRender()}catch(e){$('upd').textContent='нет связи: '+e.message}}
+async function liveStop(){if(!confirm('Остановить новые реальные входы? Открытые позиции продолжат закрываться за трейдером.'))return;
+ try{await fetch('/api/live/stop',{method:'POST'})}catch(e){}liveLoad()}
+
+let EV=[],LF='all',LQ='';
+const LV={all:'Все',live:'Реальные',open:'Входы',close:'Выходы',skip:'Пропуски',warn:'Предупр.',error:'Ошибки',info:'Система'};
+const LN={live:'LIVE',open:'ВХОД',close:'ВЫХОД',skip:'ПРОПУСК',warn:'WARN',error:'ERROR',info:'INFO'};
+const fmtLog=e=>`<div class="lg L-${esc(e.level)}"><span class="ts">${new Date(e.ts*1000).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><span class="lv lv-${esc(e.level)}">${esc(LN[e.level]||e.level)}</span><span class="m">${esc(e.msg).replace(/([+-]\d+\.\d+\$)/g,m=>`<b class="${m[0]==='+'?'pos':'neg'}">${m}</b>`)}</span></div>`;
+function chips(){const cnt=k=>k==='all'?EV.length:EV.filter(e=>e.level===k).length;
+ $('lchips').innerHTML=Object.entries(LV).map(([k,l])=>`<button class="chip ${k===LF?'on':''}" onclick="LF='${k}';chips();logs()">${l} <span style="opacity:.6">${cnt(k)}</span></button>`).join('')
+ +`<input class="srch" placeholder="Поиск: трейдер, рынок…" value="${esc(LQ)}" oninput="LQ=this.value;logs()">`}
+function logs(){const f=EV.filter(e=>(LF==='all'||e.level===LF)&&(!LQ||e.msg.toLowerCase().includes(LQ.toLowerCase())));
+ $('lcount').textContent=`последние ${EV.length}`;
+ $('logs').innerHTML=f.length?f.map(fmtLog).join(''):empty('🗒','Нет событий');}
+function llogs(){const f=EV.filter(e=>e.level==='live'||((e.level==='error'||e.level==='warn')&&String(e.msg).toLowerCase().includes('live')));
+ $('llcount').textContent=f.length?`последние ${f.length}`:'';
+ $('llogs').innerHTML=f.length?f.map(fmtLog).join(''):empty('🗒','Событий реального счёта пока нет');}
+async function loadEv(){try{EV=await (await fetch('/api/events')).json();
+ if(MODE==='paper'){if(!document.activeElement.classList.contains('srch'))chips();logs()}else llogs()}catch(e){}}
+
+function setMode(m,fromHash){
+ if(m!=='live'&&m!=='paper')m='live';
+ MODE=m;
+ try{localStorage.setItem('cb_mode',m)}catch(e){}
+ if(!fromHash&&location.hash!=='#'+m)history.replaceState(null,'','#'+m);
+ $('sec-live').classList.toggle('hide',m!=='live');$('sec-paper').classList.toggle('hide',m!=='paper');
+ $('b-live').classList.toggle('on',m==='live');$('b-paper').classList.toggle('on',m==='paper');
+ const pill=$('mode');
+ pill.className='pill '+(m==='live'?'real':'paper');
+ pill.textContent=m==='live'?'● РЕАЛЬНЫЕ ДЕНЬГИ':'● СИМУЛЯЦИЯ';
+ $('foot').textContent=m==='live'?'Реальный счёт · данные CLOB и журнал live · автообновление каждые 10 с':'Бумажная торговля: реальные стаканы, задержка и комиссии учитываются · автообновление каждые 15 с';
+ if(m==='live'){$('subt').textContent='Реальный счёт';liveSub()}else $('subt').textContent='Бумажная торговля · ставка $10';
+ clearInterval(TM);
+ const tick=()=>{(m==='live'?liveLoad():load());loadEv()};
+ tick();TM=setInterval(tick,m==='live'?10000:15000);
+}
+function initMode(){
+ let m=location.hash.slice(1);
+ if(m!=='live'&&m!=='paper'){try{m=localStorage.getItem('cb_mode')}catch(e){}}
+ setMode(m==='paper'?'paper':'live');
+}
+window.addEventListener('hashchange',()=>{const m=location.hash.slice(1);if((m==='live'||m==='paper')&&m!==MODE)setMode(m,true)});
+initMode();
+</script></body></html>
